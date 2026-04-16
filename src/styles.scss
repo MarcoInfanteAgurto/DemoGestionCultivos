@@ -1,1 +1,118 @@
-/* You can add global styles to this file, and also import other style files */
+@use '@fortawesome/fontawesome-free/css/all.min.css';
+
+/* ============================================
+   AGROGEST — GLOBAL STYLES
+   ============================================ */
+
+:root {
+  /* Primary */
+  --ag-primary: #28C76F;
+  --ag-primary-dark: #1ea85c;
+  --ag-primary-light: #e8faf0;
+  --ag-primary-rgb: 40, 199, 111;
+
+  /* Accent */
+  --ag-accent-yellow: #f59e0b;
+  --ag-accent-red: #ef4444;
+  --ag-accent-blue: #3b82f6;
+  --ag-accent-orange: #f97316;
+
+  /* Neutrals */
+  --ag-bg: #f5f7fa;
+  --ag-surface: #ffffff;
+  --ag-border: #e5e7eb;
+  --ag-border-light: #f0f0f0;
+
+  /* Text */
+  --ag-text-primary: #1a1a2e;
+  --ag-text-secondary: #6b7280;
+  --ag-text-muted: #9ca3af;
+
+  /* Sidebar */
+  --ag-sidebar-bg: #ffffff;
+  --ag-sidebar-width: 260px;
+  --ag-sidebar-active-bg: var(--ag-primary);
+
+  /* Header */
+  --ag-header-height: 70px;
+
+  /* Radius */
+  --ag-radius-sm: 6px;
+  --ag-radius-md: 10px;
+  --ag-radius-lg: 14px;
+  --ag-radius-xl: 18px;
+  --ag-radius-full: 9999px;
+
+  /* Shadows */
+  --ag-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --ag-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --ag-shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.1);
+
+  /* Transition */
+  --ag-transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--ag-bg);
+  color: var(--ag-text-primary);
+  line-height: 1.5;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul, ol {
+  list-style: none;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-family: inherit;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--ag-border);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ag-text-muted);
+}

@@ -1,0 +1,87 @@
+<div class="notifications-page">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h2 class="page-title">Historial de Actividad</h2>
+      <p class="page-subtitle">Sigue el rastro de todo lo que sucede en tus cultivos</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline" (click)="marcarTodoLeido()">
+        <i class="fa-solid fa-check-double"></i> Limpiar alertas pendientes
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <div class="filter-tabs">
+      <button class="filter-tab" [class.active]="activeFilter === 'todas'" (click)="setFilter('todas')">Todo</button>
+      <button class="filter-tab" [class.active]="activeFilter === 'urgentes'" (click)="setFilter('urgentes')">Alertas Críticas</button>
+      <button class="filter-tab" [class.active]="activeFilter === 'actividades'" (click)="setFilter('actividades')">Solo Actividad</button>
+      <button class="filter-tab" [class.active]="activeFilter === 'noleidas'" (click)="setFilter('noleidas')">No leídas</button>
+    </div>
+    <div class="search-wrap">
+      <i class="fa-solid fa-search"></i>
+      <input type="text" placeholder="Filtrar eventos...">
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="notifications-content">
+    
+    @if (filteredTimeline.length > 0) {
+      <div class="noti-list">
+        @for (item of filteredTimeline; track item.id) {
+          <div class="noti-card" [class.unread]="item.isNoti && !item.leida" [class.activity-item]="!item.isNoti">
+            <div class="noti-status-indicator" *ngIf="item.isNoti && !item.leida"></div>
+            
+            <div class="noti-visual">
+              <div class="noti-icon" [ngClass]="item.prioridad ? item.prioridad.toLowerCase() : 'activity'">
+                <i [class]="getIconClass(item)"></i>
+              </div>
+            </div>
+
+            <div class="noti-main">
+              <div class="noti-meta">
+                @if (item.isNoti) {
+                  <span class="badge" [ngClass]="item.prioridad!.toLowerCase()">ALERTA {{ item.prioridad }}</span>
+                } @else {
+                  <span class="badge activity">ACTIVIDAD REGISTRADA</span>
+                }
+                <span class="time">{{ formatRelative(item.fecha) }}</span>
+              </div>
+              <h3 class="noti-title">{{ item.titulo }}</h3>
+              <p class="noti-message">{{ item.descripcion }}</p>
+              
+              <div class="noti-actions">
+                @if (item.isNoti && !item.leida) {
+                  <button class="btn-text" (click)="marcarComoLeida(item)">
+                    <i class="fa-solid fa-check"></i> Marcar como leída
+                  </button>
+                }
+                <button class="btn-text text-danger" (click)="eliminarItem(item)" *ngIf="item.isNoti">
+                  <i class="fa-solid fa-trash-can"></i> Archivar
+                </button>
+              </div>
+            </div>
+
+            <div class="noti-context-action">
+              <button class="btn-go">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <div class="empty-illustration">
+          <i class="fa-solid fa-history"></i>
+        </div>
+        <h3>Sin registros recientes</h3>
+        <p>No hay eventos que coincidan con el filtro seleccionado.</p>
+      </div>
+    }
+
+  </div>
+</div>

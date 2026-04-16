@@ -1,0 +1,118 @@
+<div class="config-page">
+  <div class="page-header">
+    <h2 class="page-title">Configuración</h2>
+    <p class="page-subtitle">Administra tu perfil y preferencias del sistema</p>
+  </div>
+
+  <div class="config-grid">
+    <!-- Perfil Card -->
+    <div class="config-card">
+      <div class="config-card-header">
+        <i class="fa-solid fa-user"></i>
+        <h3>Perfil de Usuario</h3>
+      </div>
+      <div class="config-card-body">
+        <div class="profile-header">
+          <div class="profile-avatar">
+            <span>{{ usuario.nombre.charAt(0) }}{{ usuario.apellido.charAt(0) }}</span>
+          </div>
+          <div class="profile-info">
+            <h4>{{ usuario.nombre }} {{ usuario.apellido }}</h4>
+            <span class="profile-role">{{ usuario.rol }}</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Nombre</label>
+          <input type="text" [value]="usuario.nombre" class="form-input" id="input-nombre">
+        </div>
+        <div class="form-group">
+          <label>Apellido</label>
+          <input type="text" [value]="usuario.apellido" class="form-input" id="input-apellido">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" [value]="usuario.email" class="form-input" id="input-email">
+        </div>
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="tel" [value]="usuario.telefono" class="form-input" id="input-telefono">
+        </div>
+        <button class="btn-save" id="btn-guardar-perfil">
+          <i class="fa-solid fa-check"></i>
+          Guardar Cambios
+        </button>
+      </div>
+    </div>
+
+    <!-- Notificaciones Card -->
+    <div class="config-card">
+      <div class="config-card-header">
+        <i class="fa-solid fa-bell"></i>
+        <h3>Notificaciones</h3>
+      </div>
+      <div class="config-card-body">
+        <div class="toggle-group">
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-label">Notificaciones activas</span>
+              <span class="toggle-desc">Recibir alertas del sistema</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [(ngModel)]="notificacionesActivas">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-label">Alertas de clima</span>
+              <span class="toggle-desc">Avisos de condiciones adversas</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [(ngModel)]="alertasClima">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-label">Recordatorios de riego</span>
+              <span class="toggle-desc">Avisos de riego programado</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" [(ngModel)]="recordatoriosRiego">
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sistema Card -->
+    <div class="config-card">
+      <div class="config-card-header">
+        <i class="fa-solid fa-gear"></i>
+        <h3>Sistema</h3>
+      </div>
+      <div class="config-card-body">
+        <div class="system-info">
+          <div class="info-row">
+            <span class="info-label">Versión</span>
+            <span class="info-value">AgroGest v1.0.0</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Base de datos</span>
+            <span class="info-value">PostgreSQL</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Última sincronización</span>
+            <span class="info-value">Hace 5 minutos</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Almacenamiento</span>
+            <span class="info-value">2.4 GB / 10 GB</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

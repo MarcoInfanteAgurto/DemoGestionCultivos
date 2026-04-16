@@ -1,0 +1,207 @@
+<div class="seguimiento-page">
+  <!-- Cabecera Central -->
+  <div class="page-top-bar">
+    <a routerLink="/parcelas" class="back-link">
+      <i class="fa-solid fa-arrow-left"></i> Volver
+    </a>
+    <div class="header-row">
+      <div class="title-column">
+        <h1>Seguimiento de Cultivo</h1>
+        <p class="subtitle" *ngIf="tieneSiembraActiva()">{{ parcela?.nombre }} - {{ cultivo?.nombre }}</p>
+        <p class="subtitle" *ngIf="!tieneSiembraActiva()">{{ getMensajeEstado() }}</p>
+      </div>
+      <div class="action-buttons">
+        <button class="btn btn-outline" (click)="exportReport()">
+          <i class="fa-solid fa-chart-simple"></i> Exportar
+        </button>
+        <button class="btn btn-primary" (click)="refreshData()">
+          <i class="fa-solid fa-pencil"></i> Actualizar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  @if (tieneSiembraActiva()) {
+    <div class="dashboard-grid">
+      <!-- Columna Principal -->
+      <div class="main-column">
+        <!-- Tarjeta Timeline -->
+        <div class="card timeline-card">
+          <h2 class="card-title">Timeline del Cultivo</h2>
+          <div class="timeline-visual">
+            <div class="timeline-track-line">
+              <div class="timeline-track-fill" [style.width.%]="siembra?.progresoPorcentaje || 0"></div>
+            </div>
+            <div class="timeline-nodes">
+              @for (stage of stages; track stage.name; let i = $index) {
+                <div class="timeline-node" [class.completed]="i < currentStageIndex" [class.active]="i === currentStageIndex">
+                  <div class="node-circle">
+                    <i [class]="stage.icon"></i>
+                  </div>
+                  <div class="node-info">
+                    <span class="node-name">{{ stage.name }}</span>
+                    @if (i === currentStageIndex) {
+                      <span class="node-date active-date">En curso</span>
+                    } @else if (stage.date) {
+                      <span class="node-date">{{ stage.date }}</span>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+          
+          <div class="progress-block">
+            <div class="progress-header">
+              <span class="prog-title">Progreso General del Cultivo</span>
+              <span class="prog-perc">{{ siembra?.progresoPorcentaje || 0 }}%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" [style.width.%]="siembra?.progresoPorcentaje || 0"></div>
+            </div>
+            <div class="progress-footer">
+              <span class="prog-date">Inicio: {{ formatDate(siembra?.fechaSiembra) }}</span>
+              <span class="prog-date">Estimado fin: Ene 2026</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta Registro Fotografico -->
+        <div class="card photo-card">
+          <h2 class="card-title">Registro Fotografico</h2>
+          <div class="photo-grid">
+            @for (url of getPhotoUrls(); track url; let i = $index) {
+              <div class="photo-box">
+                <img [src]="url" [alt]="'Foto ' + (i + 1)">
+              </div>
+            }
+            <div class="upload-box" (click)="addPhoto()">
+              <i class="fa-solid fa-arrow-up-from-bracket"></i>
+              <span>Subir foto</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tarjeta Notas -->
+        <div class="card notes-card">
+          <h2 class="card-title">Notas del Agricultor</h2>
+          <div class="notes-content">
+            <textarea 
+              [(ngModel)]="notaTexto" 
+              placeholder="El cultivo muestra buen desarrollo. Se observa crecimiento uniforme en toda la parcela..."
+              class="notes-textarea"></textarea>
+            <div class="notes-footer">
+              <button class="btn btn-primary" (click)="guardarNota()">Guardar Notas</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Columna Lateral -->
+      <div class="side-column">
+        <!-- Información del Cultivo -->
+        <div class="card list-card">
+          <h2 class="card-title"><i class="fa-solid fa-seedling text-green"></i> Informacion del Cultivo</h2>
+          <div class="list-rows">
+            <div class="row">
+              <span class="lbl">Cultivo</span>
+              <span class="val">{{ cultivo?.nombre }}</span>
+            </div>
+            <div class="row">
+              <span class="lbl">Variedad</span>
+              <span class="val">{{ cultivo?.variedad }}</span>
+            </div>
+            <div class="row">
+              <span class="lbl">Parcela</span>
+              <span class="val">{{ parcela?.nombre }}</span>
+            </div>
+            <div class="row">
+              <span class="lbl">Area sembrada</span>
+              <span class="val">{{ siembra?.areaSembradaHa }} ha</span>
+            </div>
+            <div class="row">
+              <span class="lbl">Tipo de suelo</span>
+              <span class="val">{{ parcela?.tipoSuelo }}</span>
+            </div>
+            <div class="row">
+              <span class="lbl">Densidad</span>
+              <span class="val">{{ siembra?.densidadPlantasHa?.toLocaleString() }} plantas/ha</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Riego -->
+        <div class="card list-card">
+          <h2 class="card-title"><i class="fa-solid fa-droplet text-green"></i> Riego</h2>
+          <div class="list-rows">
+            <div class="row">
+              <span class="lbl">Ultimo riego</span>
+              <span class="val">{{ riego?.ultimoRiego ? 'Hace ' + getDaysAgo(riego?.ultimoRiego) + ' dias' : 'No registrado' }}</span>
+            </div>
+            <div class="row">
+              <span class="lbl">Proximo riego</span>
+              <span class="val">{{ riego?.proximoRiego ? formatTime(riego?.proximoRiego) : 'No programado' }}</span>
+            </div>
+            <div class="row">
+              <span class="lbl">Frecuencia</span>
+              <span class="val">Cada {{ riego?.frecuenciaDias }} dias</span>
+            </div>
+            <div class="row">
+              <span class="lbl">Humedad suelo</span>
+              <span class="val">{{ riego?.humedadSueloPct }}%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Condiciones Actuales -->
+        <div class="card list-card">
+          <h2 class="card-title"><i class="fa-solid fa-temperature-half text-green"></i> Condiciones Actuales</h2>
+          <div class="list-rows">
+            <div class="row">
+              <span class="lbl">Temperatura</span>
+              <span class="val">{{ clima?.temperatura }}°C</span>
+            </div>
+            <div class="row">
+              <span class="lbl">Humedad</span>
+              <span class="val">{{ clima?.humedad }}%</span>
+            </div>
+            <div class="row">
+              <span class="lbl">Lluvia acumulada</span>
+              <span class="val">{{ clima?.lluviaMm }} mm</span>
+            </div>
+            <div class="row">
+              <span class="lbl">Horas de sol</span>
+              <span class="val">{{ clima?.horasSol }} h/dia</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alertas -->
+        <div class="card list-card alerts-section">
+          <h2 class="card-title"><i class="fa-solid fa-triangle-exclamation text-green"></i> Alertas</h2>
+          <div class="alerts-container">
+            @for (alerta of alertas; track alerta.id) {
+              <div class="alert-row">
+                <span class="alert-txt">{{ alerta.titulo }}</span>
+                <span class="alert-badge" [ngClass]="alerta.prioridad === 'Urgente' ? 'red' : 'yellow'">!</span>
+              </div>
+            }
+            @if (alertas.length === 0) {
+              <div class="alert-row">
+                <span class="alert-txt" style="color: #6B7280;">No hay alertas activas</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="no-data-card">
+      <div class="empty-state">
+        <i class="fa-solid fa-seedling"></i>
+        <h3>No hay cultivo activo</h3>
+        <p>{{ getMensajeEstado() }}</p>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,69 @@
+<aside class="sidebar" [class.collapsed]="collapsed" [class.mobile-view-open]="mobileOpen">
+  <!-- Logo -->
+  <div class="sidebar-logo">
+    <div class="logo-icon">
+      <i class="fa-solid fa-leaf"></i>
+    </div>
+    <div class="logo-text" *ngIf="!collapsed">
+      <span class="logo-name">AgroGest</span>
+      <span class="logo-subtitle">Sistema de Cultivos</span>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="sidebar-nav">
+    <ul class="nav-list">
+      @for (item of navItems; track item.route) {
+        <li class="nav-item">
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            class="nav-link"
+            [attr.id]="'nav-' + item.label.toLowerCase()"
+            (click)="onLinkClick()"
+          >
+            <i [class]="item.icon" class="nav-icon"></i>
+            <span class="nav-label" *ngIf="!collapsed">{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+
+    <div class="nav-divider">
+      <span class="divider-label" *ngIf="!collapsed">SISTEMA</span>
+    </div>
+
+    <ul class="nav-list">
+      @for (item of systemItems; track item.route) {
+        <li class="nav-item">
+          <a
+            [routerLink]="item.route"
+            routerLinkActive="active"
+            class="nav-link"
+            [attr.id]="'nav-' + item.label.toLowerCase()"
+          >
+            <i [class]="item.icon" class="nav-icon"></i>
+            <span class="nav-label" *ngIf="!collapsed">{{ item.label }}</span>
+          </a>
+        </li>
+      }
+      <li class="nav-item">
+        <a class="nav-link logout-link" id="nav-logout" (click)="onLinkClick()">
+          <i class="fa-solid fa-right-from-bracket nav-icon"></i>
+          <span class="nav-label" *ngIf="!collapsed">Cerrar Sesion</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- User Profile -->
+  <div class="sidebar-user" *ngIf="!collapsed">
+    <div class="user-avatar">
+      <span>{{ usuario.nombre.charAt(0) }}{{ usuario.apellido.charAt(0) }}</span>
+    </div>
+    <div class="user-info">
+      <span class="user-name">{{ usuario.rol }}</span>
+      <span class="user-email">{{ usuario.email }}</span>
+    </div>
+  </div>
+</aside>

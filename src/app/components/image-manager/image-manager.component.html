@@ -1,0 +1,157 @@
+<div class="image-manager">
+  <!-- Header con cuota -->
+  <div class="manager-header">
+    <h3>Gestionar Imágenes</h3>
+    <div class="quota-info" *ngIf="userQuota">
+      <div class="quota-bar">
+        <div class="quota-fill" 
+             [style.width.%]="getQuotaPercentage()"
+             [class]="getQuotaColor()">
+        </div>
+      </div>
+      <span class="quota-text">
+        {{ formatFileSize(userQuota.usedSpace) }} / {{ formatFileSize(userQuota.maxSpace) }}
+        ({{ userQuota.imageCount }} / {{ userQuota.maxImages }} imágenes)
+      </span>
+    </div>
+  </div>
+
+  <!-- Tabs de método -->
+  <div class="method-tabs">
+    <button class="tab-btn" 
+            [class.active]="uploadMethod === 'gallery'"
+            (click)="uploadMethod = 'gallery'">
+      <i class="fa-solid fa-images"></i>
+      Mi Galería
+    </button>
+    <button class="tab-btn" 
+            [class.active]="uploadMethod === 'file'"
+            (click)="uploadMethod = 'file'">
+      <i class="fa-solid fa-upload"></i>
+      Subir Archivo
+    </button>
+    <button class="tab-btn" 
+            [class.active]="uploadMethod === 'url'"
+            (click)="uploadMethod = 'url'">
+      <i class="fa-solid fa-link"></i>
+      URL Externa
+    </button>
+  </div>
+
+  <!-- Galería de imágenes del usuario -->
+  <div class="gallery-section" *ngIf="uploadMethod === 'gallery'">
+    <div class="gallery-grid" *ngIf="userImages.length > 0">
+      <div class="gallery-item" 
+           *ngFor="let image of userImages; track image.id"
+           [class.selected]="isSelected(image.url)"
+           (click)="selectGalleryImage(image)">
+        <div class="image-container">
+          <img [src]="image.url" [alt]="image.originalName">
+          <div class="image-overlay">
+            <span class="image-name">{{ image.originalName }}</span>
+            <span class="image-size">{{ formatFileSize(image.fileSize) }}</span>
+          </div>
+          <div class="default-badge" *ngIf="image.isDefault">
+            <i class="fa-solid fa-star"></i>
+          </div>
+        </div>
+        <div class="image-actions">
+          <button class="action-btn" 
+                  (click)="setAsDefault(image); $event.stopPropagation()"
+                  title="Establecer como por defecto">
+            <i class="fa-solid fa-star"></i>
+          </button>
+          <button class="action-btn danger" 
+                  (click)="deleteImage(image); $event.stopPropagation()"
+                  title="Eliminar">
+            <i class="fa-solid fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <div class="empty-gallery" *ngIf="userImages.length === 0">
+      <i class="fa-solid fa-images"></i>
+      <p>No tienes imágenes subidas</p>
+      <button class="btn-primary" (click)="uploadMethod = 'file'">
+        <i class="fa-solid fa-plus"></i>
+        Subir primera imagen
+      </button>
+    </div>
+  </div>
+
+  <!-- Subida de archivo -->
+  <div class="upload-section" *ngIf="uploadMethod === 'file'">
+    <div class="file-upload-area" 
+         [class.drag-over]="isDragOver"
+         (dragover)="onDragOver($event)"
+         (dragleave)="onDragLeave($event)"
+         (drop)="onDrop($event)">
+      <input type="file" 
+             #fileInput
+             (change)="onFileSelected($event)"
+             accept="image/*"
+             style="display: none;">
+      
+      <div class="upload-content" *ngIf="!selectedFile">
+        <i class="fa-solid fa-cloud-upload-alt upload-icon"></i>
+        <h4>Arrastra una imagen aquí</h4>
+        <p>o haz clic para seleccionar</p>
+        <button type="button" class="btn-select" (click)="fileInput.click()">
+          <i class="fa-solid fa-folder-open"></i>
+          Seleccionar Archivo
+        </button>
+      </div>
+      
+      <div class="preview-content" *ngIf="selectedFile">
+        <img [src]="imagePreview" [alt]="selectedFile.name">
+        <div class="preview-info">
+          <h5>{{ selectedFile.name }}</h5>
+          <span class="file-size">{{ formatFileSize(selectedFile.size) }}</span>
+          <div class="preview-actions">
+            <button type="button" class="btn-upload" 
+                    (click)="uploadImage()"
+                    [disabled]="isLoading">
+              <i class="fa-solid fa-upload" *ngIf="!isLoading"></i>
+              <i class="fa-solid fa-spinner fa-spin" *ngIf="isLoading"></i>
+              {{ isLoading ? 'Subiendo...' : 'Subir Imagen' }}
+            </button>
+            <button type="button" class="btn-cancel" (click)="removeSelectedFile()">
+              <i class="fa-solid fa-times"></i>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="upload-info">
+      <p><strong>Formatos aceptados:</strong> JPG, PNG, GIF, WebP</p>
+      <p><strong>Tamaño máximo:</strong> 10MB por imagen</p>
+      <p><strong>Límite:</strong> {{ userQuota?.maxImages }} imágenes totales</p>
+    </div>
+  </div>
+
+  <!-- URL externa -->
+  <div class="url-section" *ngIf="uploadMethod === 'url'">
+    <div class="url-input-group">
+      <label>URL de la imagen:</label>
+      <div class="url-input-wrap">
+        <i class="fa-solid fa-link"></i>
+        <input type="text" 
+               [(ngModel)]="externalUrl" 
+               placeholder="https://ejemplo.com/imagen.jpg"
+               class="url-input">
+        <button class="btn-use-url" 
+                (click)="useExternalUrl()"
+                [disabled]="!externalUrl.trim()">
+          <i class="fa-solid fa-check"></i>
+          Usar URL
+        </button>
+      </div>
+      <small class="help-text">
+        Pega la URL de una imagen hospedada externamente
+      </small>
+    </div>
+  </div>
+</div>

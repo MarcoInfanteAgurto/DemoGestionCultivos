@@ -1,0 +1,219 @@
+<div class="parcelas-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2 class="page-title">Gestion de Parcelas {{ showAddModal ? ' — [Abriendo Formulario...]' : '' }}</h2>
+      <p class="page-subtitle">{{ allParcelas.length }} parcelas registradas</p>
+    </div>
+    <div class="page-header-right">
+      <div class="search-box" id="search-parcelas">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="Buscar..." [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()">
+      </div>
+      <button class="btn-pill-add" id="btn-agregar-parcela" (click)="openModal()">
+        <i class="fa-solid fa-plus"></i>
+        <span>Agregar Parcela</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filter Tabs -->
+  <div class="filter-tabs">
+    @for (filter of filters; track filter) {
+    <button class="filter-tab" [class.active]="activeFilter === filter" (click)="setFilter(filter)"
+      [attr.id]="'filter-' + filter.toLowerCase().replace(' ', '-')">
+      {{ filter }}
+    </button>
+    }
+  </div>
+
+  <!-- Parcelas Grid -->
+  <div class="parcelas-grid">
+    @for (parcela of filteredParcelas; track parcela.id) {
+    <div class="parcela-card" [attr.id]="'parcela-' + parcela.id">
+      <!-- Card Image -->
+      <div class="parcela-card-image">
+        <img [src]="parcela.imagenMapa" [alt]="parcela.nombre">
+        <div class="image-overlay">
+          <div class="map-pin">
+            <i class="fa-solid fa-location-dot"></i>
+          </div>
+        </div>
+        <span class="area-badge">{{ parcela.areaHectareas }} ha</span>
+      </div>
+
+      <!-- Card Body -->
+      <div class="parcela-card-body">
+        <div class="parcela-card-header">
+          <h4 class="parcela-name">{{ parcela.nombre }}</h4>
+          <span class="estado-badge" [class]="getEstadoClass(parcela.estado)">{{ parcela.estado }}</span>
+        </div>
+
+        <div class="parcela-details">
+          <div class="detail-row">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>Suelo: {{ parcela.tipoSuelo }}</span>
+          </div>
+          <div class="detail-row">
+            <i class="fa-solid fa-seedling"></i>
+            <span>Cultivo: {{ getCultivoNombre(parcela.id) }}</span>
+          </div>
+        </div>
+
+        <div class="progreso-section">
+          <div class="progreso-header">
+            <span class="progreso-label">Progreso del cultivo</span>
+            <span class="progreso-value">{{ getProgreso(parcela.id) }}%</span>
+          </div>
+          <div class="progreso-track">
+            <div class="progreso-fill" [style.width.%]="getProgreso(parcela.id)"
+              [style.background]="getProgresoColor(getProgreso(parcela.id))"></div>
+          </div>
+        </div>
+
+        <!-- Card Actions -->
+        <div class="parcela-card-actions">
+          <button class="btn-ver-detalle" [attr.id]="'btn-detalle-' + parcela.id" (click)="verDetalle(parcela.id)">
+            <i class="fa-regular fa-eye"></i>
+            Ver detalle
+          </button>
+          <button class="btn-icon-action" [attr.id]="'btn-edit-' + parcela.id">
+            <i class="fa-regular fa-pen-to-square"></i>
+          </button>
+          <button class="btn-icon-action" [attr.id]="'btn-more-' + parcela.id">
+            <i class="fa-solid fa-ellipsis"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+
+  <!-- Empty State -->
+  @if (filteredParcelas.length === 0) {
+  <div class="empty-state">
+    <i class="fa-solid fa-map-location-dot"></i>
+    <h4>No se encontraron parcelas</h4>
+    <p>Intenta con otro filtro o término de búsqueda</p>
+  </div>
+  }
+</div>
+
+<!-- Modal: Agregar Parcela -->
+@if (showAddModal) {
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="header-content">
+        <h3>Nuevo Terreno</h3>
+        <p>Registra la ubicación y características del suelo</p>
+      </div>
+      <button class="close-btn" (click)="closeModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <form class="parcela-form">
+        <!-- Nombre y Área -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre de la Parcela</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-tag"></i>
+              <input type="text" [(ngModel)]="newParcela.nombre" name="nombre" placeholder="Ej: Parcela Norte B"
+                required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Área (Hectáreas)</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-ruler-combined"></i>
+              <input type="number" [(ngModel)]="newParcela.areaHectareas" name="area" placeholder="0.00" step="0.1"
+                required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tipo de Suelo -->
+        <div class="form-group">
+          <label>Tipo de Suelo</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-mountain"></i>
+            <select [(ngModel)]="newParcela.tipoSuelo" name="suelo">
+              <option value="Franco-arcilloso">Franco-arcilloso</option>
+              <option value="Arenoso">Arenoso</option>
+              <option value="Arcilloso">Arcilloso</option>
+              <option value="Franco-arenoso">Franco-arenoso</option>
+              <option value="Franco profundo">Franco profundo</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Coordenadas Geográficas -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Latitud</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-location-dot"></i>
+              <input type="number" [(ngModel)]="newParcela.latitud" name="lat" placeholder="-13.5000">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Longitud</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-location-dot"></i>
+              <input type="number" [(ngModel)]="newParcela.longitud" name="lng" placeholder="-76.1000">
+            </div>
+          </div>
+        </div>
+
+        <!-- Imagen del Mapa -->
+        <div class="form-group">
+          <label>Imagen del Mapa</label>
+          
+          <!-- Input de archivo oculto -->
+          <input type="file" 
+                 #fileInput
+                 (change)="onFileSelected($event)" 
+                 accept="image/*"
+                 style="display: none;">
+          
+          <!-- Preview de imagen seleccionada -->
+          <div class="image-preview" *ngIf="selectedImageUrl">
+            <img [src]="selectedImageUrl" alt="Vista previa de la imagen">
+            <button type="button" class="btn-change-image" (click)="fileInput.click()">
+              <i class="fa-solid fa-camera"></i>
+              Cambiar Imagen
+            </button>
+            <button type="button" class="btn-remove-image" (click)="removeSelectedImage()">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          
+          <!-- Botón para seleccionar imagen -->
+          <div class="image-selector" *ngIf="!selectedImageUrl">
+            <button type="button" class="btn-select-image" (click)="fileInput.click()">
+              <i class="fa-solid fa-image"></i>
+              Seleccionar Imagen
+            </button>
+          </div>
+          
+          <small class="help-text">
+            Selecciona una imagen desde tu computadora (JPG, PNG, GIF)
+          </small>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-cancel" (click)="closeModal()">Cancelar</button>
+      <button class="btn btn-save"
+        [disabled]="!newParcela.nombre || !newParcela.areaHectareas || newParcela.areaHectareas <= 0"
+        (click)="guardarParcela()">
+        <i class="fa-solid fa-floppy-disk"></i> Guardar Terreno
+      </button>
+    </div>
+  </div>
+</div>
+}

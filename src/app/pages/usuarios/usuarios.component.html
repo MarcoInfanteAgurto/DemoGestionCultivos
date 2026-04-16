@@ -1,0 +1,389 @@
+<div class="usuarios">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h2 class="page-title">Usuarios</h2>
+      <p class="page-subtitle">Gestión de usuarios del sistema</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-primary" (click)="openAddModal()">
+        <i class="fa-solid fa-plus"></i>
+        Nuevo Usuario
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <div class="search-box">
+        <i class="fa-solid fa-search"></i>
+        <input 
+          type="text" 
+          [(ngModel)]="searchTerm" 
+          (input)="onSearchChange()"
+          placeholder="Buscar por nombre, email..."
+          class="search-input">
+      </div>
+      <select [(ngModel)]="selectedRole" (change)="onRoleChange()" class="role-filter">
+        <option value="todos">Todos los roles</option>
+        <option value="admin">Administradores</option>
+        <option value="agricultor">Agricultores</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="card users-table">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Contacto</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Fecha de Registro</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (usuario of filteredUsuarios; track usuario.id) {
+            <tr>
+              <td>
+                <div class="user-info">
+                  <div class="user-avatar">
+                    @if (usuario.fotoPerfil) {
+                      <img [src]="usuario.fotoPerfil" [alt]="usuario.nombre">
+                    } @else {
+                      <i class="fa-solid fa-user"></i>
+                    }
+                  </div>
+                  <div class="user-details">
+                    <span class="user-name">{{ usuario.nombre }} {{ usuario.apellido }}</span>
+                    <span class="user-email">{{ usuario.email }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="contact-info">
+                  <div class="contact-item">
+                    <i class="fa-solid fa-phone"></i>
+                    <span>{{ usuario.telefono }}</span>
+                  </div>
+                  <div class="contact-item">
+                    <i class="fa-solid fa-envelope"></i>
+                    <span>{{ usuario.email }}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span class="badge {{ getRoleBadgeClass(usuario.rol) }}">
+                  {{ getRoleLabel(usuario.rol) }}
+                </span>
+              </td>
+              <td>
+                <div class="status-toggle">
+                  <label class="switch">
+                    <input 
+                      type="checkbox" 
+                      [checked]="usuario.activo" 
+                      (change)="toggleUsuarioStatus(usuario)">
+                    <span class="slider"></span>
+                  </label>
+                  <span class="status-text" [class.active]="usuario.activo">
+                    {{ usuario.activo ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </div>
+              </td>
+              <td>
+                <span class="date">{{ formatDate(usuario.createdAt) }}</span>
+              </td>
+              <td>
+                <div class="actions">
+                  <button class="btn-icon" (click)="openEditModal(usuario)" title="Editar">
+                    <i class="fa-solid fa-edit"></i>
+                  </button>
+                  <button class="btn-icon btn-danger" (click)="deleteUsuario(usuario)" title="Eliminar">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      
+      @if (filteredUsuarios.length === 0) {
+        <div class="empty-state">
+          <i class="fa-solid fa-users"></i>
+          <h3>No se encontraron usuarios</h3>
+          <p>No hay usuarios que coincidan con los filtros aplicados.</p>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Add User Modal -->
+  @if (showAddModal) {
+    <div class="modal-overlay" (click)="closeModals()">
+      <div class="modal modal-premium" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="header-content">
+            <h3 class="modal-title">Nuevo Usuario</h3>
+            <p class="modal-subtitle">Crea una nueva cuenta de usuario</p>
+          </div>
+          <button class="btn-close" (click)="closeModals()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form class="user-form">
+            <!-- Foto de Perfil -->
+            <div class="form-group profile-section">
+              <label>Foto de Perfil</label>
+              <input type="file" 
+                     #fileInput
+                     (change)="onFileSelected($event)" 
+                     accept="image/*"
+                     style="display: none;">
+              
+              <div class="profile-preview" *ngIf="selectedImageUrl">
+                <img [src]="selectedImageUrl" alt="Foto de perfil">
+                <button type="button" class="btn-change-photo" (click)="fileInput.click()">
+                  <i class="fa-solid fa-camera"></i>
+                </button>
+                <button type="button" class="btn-remove-photo" (click)="removeSelectedImage()">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+              
+              <div class="profile-placeholder" *ngIf="!selectedImageUrl">
+                <div class="avatar-circle">
+                  <i class="fa-solid fa-user"></i>
+                </div>
+                <button type="button" class="btn-select-photo" (click)="fileInput.click()">
+                  <i class="fa-solid fa-camera"></i>
+                  Subir Foto
+                </button>
+              </div>
+            </div>
+
+            <!-- Nombre y Apellido -->
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nombre</label>
+                <div class="input-wrap">
+                  <i class="fa-solid fa-user"></i>
+                  <input type="text" [(ngModel)]="formData.nombre" name="nombre" placeholder="Ej: Carlos" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Apellido</label>
+                <div class="input-wrap">
+                  <i class="fa-solid fa-user"></i>
+                  <input type="text" [(ngModel)]="formData.apellido" name="apellido" placeholder="Ej: Quispe" required>
+                </div>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <label>Correo Electrónico</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" [(ngModel)]="formData.email" name="email" placeholder="ejemplo@correo.com" required>
+              </div>
+            </div>
+
+            <!-- Teléfono -->
+            <div class="form-group">
+              <label>Teléfono</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-phone"></i>
+                <input type="tel" [(ngModel)]="formData.telefono" name="telefono" placeholder="987654321" required>
+              </div>
+            </div>
+
+            <!-- Rol -->
+            <div class="form-group">
+              <label>Rol del Usuario</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-shield-halved"></i>
+                <select [(ngModel)]="formData.rol" name="rol">
+                  <option value="agricultor">Agricultor</option>
+                  <option value="admin">Administrador</option>
+                </select>
+              </div>
+              <small class="help-text">Los administradores pueden gestionar todos los usuarios y configuraciones.</small>
+            </div>
+
+            <!-- Contraseña -->
+            <div class="form-group">
+              <label>Contraseña</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" [(ngModel)]="formData.password" name="password" placeholder="Mínimo 6 caracteres" required>
+              </div>
+            </div>
+
+            <!-- Estado -->
+            <div class="form-group status-group">
+              <label class="toggle-label">
+                <span class="label-text">Estado del Usuario</span>
+                <div class="status-toggle-modern">
+                  <label class="switch-modern">
+                    <input type="checkbox" [(ngModel)]="formData.activo" name="activo">
+                    <span class="slider-modern"></span>
+                  </label>
+                  <span class="status-text-modern" [class.active]="formData.activo">
+                    {{ formData.activo ? 'Usuario Activo' : 'Usuario Inactivo' }}
+                  </span>
+                </div>
+              </label>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-cancel" (click)="closeModals()">Cancelar</button>
+          <button class="btn btn-save" 
+                  [disabled]="!formData.nombre || !formData.apellido || !formData.email || !formData.telefono || !formData.password"
+                  (click)="addUsuario()">
+            <i class="fa-solid fa-floppy-disk"></i> Crear Usuario
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Edit User Modal -->
+  @if (showEditModal) {
+    <div class="modal-overlay" (click)="closeModals()">
+      <div class="modal modal-premium" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="header-content">
+            <h3 class="modal-title">Editar Usuario</h3>
+            <p class="modal-subtitle">Modifica la información del usuario</p>
+          </div>
+          <button class="btn-close" (click)="closeModals()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form class="user-form">
+            <!-- Foto de Perfil -->
+            <div class="form-group profile-section">
+              <label>Foto de Perfil</label>
+              <input type="file" 
+                     #fileInputEdit
+                     (change)="onFileSelected($event)" 
+                     accept="image/*"
+                     style="display: none;">
+              
+              <div class="profile-preview" *ngIf="selectedImageUrl">
+                <img [src]="selectedImageUrl" alt="Foto de perfil">
+                <button type="button" class="btn-change-photo" (click)="fileInputEdit.click()">
+                  <i class="fa-solid fa-camera"></i>
+                </button>
+                <button type="button" class="btn-remove-photo" (click)="removeSelectedImage()">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+              
+              <div class="profile-placeholder" *ngIf="!selectedImageUrl">
+                <div class="avatar-circle">
+                  <i class="fa-solid fa-user"></i>
+                </div>
+                <button type="button" class="btn-select-photo" (click)="fileInputEdit.click()">
+                  <i class="fa-solid fa-camera"></i>
+                  Subir Foto
+                </button>
+              </div>
+            </div>
+
+            <!-- Nombre y Apellido -->
+            <div class="form-row">
+              <div class="form-group">
+                <label>Nombre</label>
+                <div class="input-wrap">
+                  <i class="fa-solid fa-user"></i>
+                  <input type="text" [(ngModel)]="formData.nombre" name="nombreEdit" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Apellido</label>
+                <div class="input-wrap">
+                  <i class="fa-solid fa-user"></i>
+                  <input type="text" [(ngModel)]="formData.apellido" name="apellidoEdit" required>
+                </div>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="form-group">
+              <label>Correo Electrónico</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" [(ngModel)]="formData.email" name="emailEdit" required>
+              </div>
+            </div>
+
+            <!-- Teléfono -->
+            <div class="form-group">
+              <label>Teléfono</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-phone"></i>
+                <input type="tel" [(ngModel)]="formData.telefono" name="telefonoEdit" required>
+              </div>
+            </div>
+
+            <!-- Rol -->
+            <div class="form-group">
+              <label>Rol del Usuario</label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-shield-halved"></i>
+                <select [(ngModel)]="formData.rol" name="rolEdit">
+                  <option value="agricultor">Agricultor</option>
+                  <option value="admin">Administrador</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Contraseña -->
+            <div class="form-group">
+              <label>Nueva Contraseña <small>(dejar en blanco para mantener actual)</small></label>
+              <div class="input-wrap">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" [(ngModel)]="formData.password" name="passwordEdit" placeholder="Solo si desea cambiarla">
+              </div>
+            </div>
+
+            <!-- Estado -->
+            <div class="form-group status-group">
+              <label class="toggle-label">
+                <span class="label-text">Estado del Usuario</span>
+                <div class="status-toggle-modern">
+                  <label class="switch-modern">
+                    <input type="checkbox" [(ngModel)]="formData.activo" name="activoEdit">
+                    <span class="slider-modern"></span>
+                  </label>
+                  <span class="status-text-modern" [class.active]="formData.activo">
+                    {{ formData.activo ? 'Usuario Activo' : 'Usuario Inactivo' }}
+                  </span>
+                </div>
+              </label>
+            </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-cancel" (click)="closeModals()">Cancelar</button>
+          <button class="btn btn-save" 
+                  [disabled]="!formData.nombre || !formData.apellido || !formData.email || !formData.telefono"
+                  (click)="updateUsuario()">
+            <i class="fa-solid fa-floppy-disk"></i> Actualizar Usuario
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

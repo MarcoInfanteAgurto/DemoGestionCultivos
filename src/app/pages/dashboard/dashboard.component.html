@@ -1,0 +1,211 @@
+<div class="dashboard">
+  <!-- Page Header -->
+  <div class="page-header">
+    <h2 class="page-title">Dashboard</h2>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    @for (stat of stats; track stat.label) {
+      <div class="stat-card">
+        <div class="stat-left">
+          <span class="stat-label">{{ stat.label }}</span>
+          <span class="stat-value">{{ stat.value }}</span>
+          <span class="stat-subtitle" [style.color]="stat.color">{{ stat.subtitle }}</span>
+        </div>
+        <div class="stat-icon-wrap" [style.background]="stat.bg">
+          <i [class]="stat.icon" [style.color]="stat.color"></i>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Charts Row -->
+  <div class="charts-row">
+    <!-- Line Chart -->
+    <div class="card chart-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Crecimiento de Cultivos</h3>
+          <p class="card-subtitle">Progreso mensual por tipo de cultivo</p>
+        </div>
+      </div>
+      <div class="line-chart-container">
+        <svg viewBox="0 0 540 240" class="line-chart-svg">
+          <!-- Grid lines -->
+          <line x1="20" y1="30" x2="520" y2="30" class="grid-line"/>
+          <line x1="20" y1="75" x2="520" y2="75" class="grid-line"/>
+          <line x1="20" y1="120" x2="520" y2="120" class="grid-line"/>
+          <line x1="20" y1="165" x2="520" y2="165" class="grid-line"/>
+          <line x1="20" y1="210" x2="520" y2="210" class="grid-line"/>
+
+          <!-- Y-axis labels -->
+          <text x="10" y="34" class="axis-label">100</text>
+          <text x="10" y="79" class="axis-label">75</text>
+          <text x="10" y="124" class="axis-label">50</text>
+          <text x="10" y="169" class="axis-label">25</text>
+          <text x="10" y="214" class="axis-label">0</text>
+
+          <!-- X-axis labels -->
+          @for (month of chartMonths; track month; let i = $index) {
+            <text [attr.x]="20 + i * 100" y="235" class="axis-label x-label">{{ month }}</text>
+          }
+
+          <!-- Lines -->
+          @for (line of chartLines; track line.name) {
+            <path [attr.d]="getLinePath(line.points)" fill="none" [attr.stroke]="line.color" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="chart-path"/>
+          }
+
+          <!-- Dots -->
+          @for (line of chartLines; track line.name) {
+            @for (point of line.points; track $index; let i = $index) {
+              <circle [attr.cx]="20 + i * 100" [attr.cy]="210 - (point / 100) * 180" r="4" [attr.fill]="line.color" class="chart-dot"/>
+            }
+          }
+        </svg>
+        <div class="chart-legend">
+          @for (line of chartLines; track line.name) {
+            <div class="legend-item">
+              <span class="legend-dot" [style.background]="line.color"></span>
+              <span class="legend-label">{{ line.name }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie Chart -->
+    <div class="card pie-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Distribución de Cultivos</h3>
+          <p class="card-subtitle">Por área cultivada</p>
+        </div>
+      </div>
+      <div class="pie-chart-container">
+        <svg viewBox="0 0 240 240" class="pie-chart-svg">
+          @for (slice of getPieSlices(); track slice.name) {
+            <path [attr.d]="slice.path" [attr.fill]="slice.color" class="pie-slice"/>
+          }
+          <circle cx="120" cy="120" r="45" fill="white"/>
+        </svg>
+        <div class="pie-legend">
+          @for (item of pieData; track item.name) {
+            <div class="legend-item">
+              <span class="legend-dot" [style.background]="item.color"></span>
+              <span class="legend-label">{{ item.name }}</span>
+              <span class="legend-value">{{ item.value }}%</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Row: Clima + Actividades -->
+  <div class="bottom-row">
+    <!-- Clima Widget -->
+    <div class="card clima-widget text-center-widget">
+      <div class="cw-header">
+        <i class="fa-solid fa-cloud cloud-green"></i> <span class="cw-title">Clima Actual</span>
+      </div>
+      <div class="cw-body" *ngIf="clima">
+        <div class="cw-main-icon-wrapper">
+          <i [class]="getCondicionIcon()"></i>
+        </div>
+        <div class="cw-temp">{{ clima.temperatura }}°C</div>
+        <div class="cw-cond">{{ clima.condicion }}</div>
+        
+        <div class="cw-separator"></div>
+        
+        <div class="cw-stats">
+          <div class="cw-stat-item">
+            <i class="fa-solid fa-droplet icon-blue"></i>
+            <span class="cw-stat-lbl">Humedad</span>
+            <span class="cw-stat-val">{{ clima.humedad }}%</span>
+          </div>
+          <div class="cw-stat-item">
+            <i class="fa-solid fa-wind icon-gray"></i>
+            <span class="cw-stat-lbl">Viento</span>
+            <span class="cw-stat-val">{{ clima.vientoKmh }} km/h</span>
+          </div>
+          <div class="cw-stat-item">
+            <i class="fa-solid fa-sun icon-orange"></i>
+            <span class="cw-stat-lbl">UV</span>
+            <span class="cw-stat-val">{{ clima.uvIndex }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actividades Recientes -->
+    <div class="card actividades-widget">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Actividades Recientes</h3>
+          <span class="card-subtitle-inline">Últimas acciones en tus parcelas</span>
+        </div>
+        <button class="btn btn-outline float-btn" (click)="openActivityModal()">
+          <i class="fa-solid fa-plus"></i> Registrar Acción
+        </button>
+      </div>
+      <div class="timeline-list">
+        @for (act of timelineActivities; track act.titulo) {
+          <div class="timeline-item">
+            <div class="timeline-dot-col">
+              <span class="timeline-dot" [style.background]="act.color"></span>
+              <span class="timeline-line"></span>
+            </div>
+            <div class="timeline-content">
+              <span class="timeline-titulo">{{ act.titulo }}</span>
+              <span class="timeline-parcela">{{ act.parcela }}</span>
+            </div>
+            <span class="timeline-tiempo">{{ act.tiempo }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para Acción Manual Rápida -->
+<div class="modal-overlay" *ngIf="showActivityModal" (click)="closeActivityModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Registrar Acción Rápida</h2>
+      <button class="close-btn" (click)="closeActivityModal()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Tipo de Acción</label>
+        <select [(ngModel)]="activityForm.tipo" class="form-control">
+          <option value="Fumigacion">Fumigación de Campo</option>
+          <option value="Fertilizacion">Fertilización</option>
+          <option value="Riego">Riego</option>
+          <option value="Cosecha">Cosecha Temprana</option>
+          <option value="Inspeccion">Inspección de Plagas</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Parcela de Trabajo</label>
+        <select [(ngModel)]="activityForm.parcelaId" class="form-control">
+          @for (p of parcelas; track p.id) {
+            <option [value]="p.id">{{ p.nombre }}</option>
+          }
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Notas Adicionales</label>
+        <textarea [(ngModel)]="activityForm.descripcion" class="form-control" rows="3" placeholder="Ej. Apliqué fungicida por brote de langostas..."></textarea>
+      </div>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn btn-outline" (click)="closeActivityModal()">Descartar</button>
+      <button class="btn btn-primary" (click)="submitActivity()">Guardar en Historial</button>
+    </div>
+  </div>
+</div>

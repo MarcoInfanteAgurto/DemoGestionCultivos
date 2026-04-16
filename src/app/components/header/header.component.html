@@ -1,0 +1,85 @@
+<header class="header">
+  <div class="header-left">
+    <button class="header-btn menu-btn" (click)="toggleSidebar()" id="btn-hamburger">
+      <i class="fa-solid fa-bars-staggered"></i>
+    </button>
+  </div>
+
+  <div class="header-center mobile-only">
+    <div class="mobile-logo">
+      <div class="logo-icon-small">
+        <i class="fa-solid fa-leaf"></i>
+      </div>
+      <span class="logo-name">AgroGest</span>
+    </div>
+  </div>
+
+  <div class="header-left desktop-only">
+    <h1 class="header-title">Administra tus parcelas y cultivos</h1>
+  </div>
+  <div class="header-right">
+    <div class="notification-wrapper">
+      <button class="header-btn notification-btn" id="btn-notifications" (click)="toggleNotifications()">
+        <i class="fa-regular fa-bell"></i>
+        <span class="notification-badge" *ngIf="notificacionesNoLeidas > 0">{{ notificacionesNoLeidas }}</span>
+      </button>
+
+      <!-- Dropdown -->
+      <div class="notification-dropdown" *ngIf="showNotifications">
+        <div class="dropdown-header">
+          <div class="header-title-row">
+            <h3>Notificaciones</h3>
+            <span class="unread-count" *ngIf="notificacionesNoLeidas > 0">{{ notificacionesNoLeidas }} nuevas</span>
+          </div>
+          <button class="mark-all-btn" (click)="marcarTodasLeidas()" *ngIf="notificacionesNoLeidas > 0">
+            <i class="fa-solid fa-check-double"></i> Marcar todas
+          </button>
+        </div>
+        
+        <div class="dropdown-list">
+          <div *ngIf="notificaciones.length === 0" class="empty-noti">
+            <div class="empty-icon">
+              <i class="fa-solid fa-bell-slash"></i>
+            </div>
+            <p>No tienes alertas recientes</p>
+            <span>Te avisaremos cuando algo importante ocurra en tus cultivos.</span>
+          </div>
+          
+          <div 
+            class="noti-item" 
+            *ngFor="let noti of notificaciones" 
+            [class.unread]="!noti.leida"
+            (click)="!noti.leida ? marcarLeida(noti, $event) : null"
+          >
+            <div class="noti-icon-wrapper" [ngClass]="noti.prioridad.toLowerCase()">
+              <i class="fa-solid fa-droplet" *ngIf="noti.tipo === 'Riego'"></i>
+              <i class="fa-solid fa-cloud-sun-rain" *ngIf="noti.tipo === 'Clima'"></i>
+              <i class="fa-solid fa-wheat-awn" *ngIf="noti.tipo === 'Cosecha'"></i>
+              <i class="fa-solid fa-circle-exclamation" *ngIf="noti.tipo === 'Alerta'"></i>
+            </div>
+            <div class="noti-body">
+              <div class="noti-top">
+                <span class="noti-badge" [ngClass]="noti.prioridad.toLowerCase()">{{ noti.prioridad }}</span>
+                <span class="noti-time">{{ formatRelative(noti.createdAt) }}</span>
+              </div>
+              <h4>{{ noti.titulo }}</h4>
+              <p>{{ noti.mensaje }}</p>
+            </div>
+            <div class="unread-dot" *ngIf="!noti.leida"></div>
+          </div>
+        </div>
+
+        <div class="dropdown-footer">
+          <button class="view-all-btn" routerLink="/notificaciones" (click)="toggleNotifications()">
+            Ver todas las actividades <i class="fa-solid fa-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <button class="header-btn user-btn" id="btn-user-profile">
+      <img *ngIf="usuario?.fotoPerfil" [src]="usuario.fotoPerfil" alt="Perfil" class="user-avatar" />
+      <i *ngIf="!usuario?.fotoPerfil" class="fa-regular fa-user"></i>
+    </button>
+  </div>
+</header>

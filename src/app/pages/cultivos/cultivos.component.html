@@ -1,0 +1,266 @@
+<div class="cultivos-page">
+  <!-- Page Header -->
+  <div class="page-top-bar">
+    <div class="title-column">
+      <h1 class="page-title">Catálogo de Cultivos</h1>
+      <p class="page-subtitle">Explora y gestiona los tipos de cultivos disponibles</p>
+    </div>
+    <div class="action-buttons">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          type="text"
+          placeholder="Buscar..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilters()"
+        >
+      </div>
+      <button class="btn btn-primary" (click)="openModal()">
+        <i class="fa-solid fa-plus"></i>
+        Agregar Cultivo
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="summary-cards">
+    <div class="summary-card">
+      <span class="sc-title">Total Cultivos</span>
+      <span class="sc-value txt-dark">{{ totalCultivos }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="sc-title">En Producción</span>
+      <span class="sc-value txt-green">{{ enProduccion }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="sc-title">Cereales</span>
+      <span class="sc-value txt-orange">{{ totalCereales }}</span>
+    </div>
+    <div class="summary-card">
+      <span class="sc-title">Hortalizas</span>
+      <span class="sc-value txt-red">{{ totalHortalizas }}</span>
+    </div>
+  </div>
+
+  <!-- Cultivos Grid -->
+  <div class="cultivos-grid">
+    @for (cultivo of filteredCultivos; track cultivo.id) {
+      <div class="cultivo-card">
+        <div class="card-image-box">
+          <img [src]="cultivo.imagen" [alt]="cultivo.nombre">
+          <div class="crop-badge" [ngClass]="getBadgeClass(cultivo.nombre)">
+            <i class="fa-solid fa-leaf"></i> {{ cultivo.nombre }}
+          </div>
+        </div>
+        
+        <div class="card-info-box">
+          <div class="info-row align-start spacing-lg">
+            <i class="fa-regular fa-calendar row-icon"></i>
+            <div>
+              <span class="row-lbl">Tiempo de crecimiento</span>
+              <span class="row-val">{{ cultivo.diasCrecimientoMin }}-{{ cultivo.diasCrecimientoMax }} días</span>
+            </div>
+          </div>
+
+          <div class="info-row align-start spacing-lg">
+            <i class="fa-solid fa-droplet row-icon c-blue"></i>
+            <div>
+              <span class="row-lbl">Nivel de riego</span>
+              <div class="pill-container">
+                @for (nivel of getNivelesRiego(cultivo.nivelRiego); track nivel) {
+                  <span class="pill-blue">{{ nivel }}</span>
+                }
+              </div>
+            </div>
+          </div>
+
+          <div class="info-row align-start spacing-sm suelo-ideal-row">
+            <i class="fa-solid fa-mountain-sun row-icon c-brown"></i>
+            <div>
+              <span class="row-lbl">Suelo ideal</span>
+              <span class="row-val-plain">{{ cultivo.tipoSueloIdeal }}</span>
+            </div>
+          </div>
+
+          <div class="season-box">
+            <span class="pill-yellow">{{ cultivo.temporada }}</span>
+          </div>
+
+          <div class="card-actions">
+            <button class="btn btn-outline flex-grow">
+              <i class="fa-regular fa-pen-to-square"></i> Editar
+            </button>
+            <button class="btn btn-outline btn-icon-only">
+              <i class="fa-regular fa-trash-can"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="empty-state" *ngIf="filteredCultivos.length === 0">
+    <i class="fa-solid fa-seedling"></i>
+    <h4>No se encontraron cultivos</h4>
+    <p>Prueba con otros términos de búsqueda.</p>
+  </div>
+</div>
+
+<!-- Modal: Agregar Cultivo -->
+@if (showAddModal) {
+<div class="modal-overlay" (click)="closeModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="header-content">
+        <h3>Nuevo Cultivo</h3>
+        <p>Registra un nuevo tipo de cultivo con sus características</p>
+      </div>
+      <button class="close-btn" (click)="closeModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <form class="cultivo-form">
+        <!-- Nombre y Variedad -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nombre del Cultivo</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-seedling"></i>
+              <input type="text" [(ngModel)]="newCultivo.nombre" name="nombre" placeholder="Ej: Maíz" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Variedad</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-tag"></i>
+              <input type="text" [(ngModel)]="newCultivo.variedad" name="variedad" placeholder="Ej: Híbrido DK7500" required>
+            </div>
+          </div>
+        </div>
+
+        <!-- Categoría y Temporada -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Categoría</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-layer-group"></i>
+              <select [(ngModel)]="newCultivo.categoria" name="categoria">
+                <option value="Cereal">Cereal</option>
+                <option value="Hortaliza">Hortaliza</option>
+                <option value="Legumbre">Legumbre</option>
+                <option value="Fruta">Fruta</option>
+                <option value="Oleaginosa">Oleaginosa</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Temporada</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-sun"></i>
+              <select [(ngModel)]="newCultivo.temporada" name="temporada">
+                <option value="Primavera-Verano">Primavera-Verano</option>
+                <option value="Otoño-Invierno">Otoño-Invierno</option>
+                <option value="Todo el año">Todo el año</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Días de crecimiento -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Días de crecimiento (Mín)</label>
+            <div class="input-wrap">
+              <i class="fa-regular fa-calendar"></i>
+              <input type="number" [(ngModel)]="newCultivo.diasCrecimientoMin" name="diasMin" placeholder="60" min="1">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Días de crecimiento (Máx)</label>
+            <div class="input-wrap">
+              <i class="fa-regular fa-calendar-check"></i>
+              <input type="number" [(ngModel)]="newCultivo.diasCrecimientoMax" name="diasMax" placeholder="90" min="1">
+            </div>
+          </div>
+        </div>
+
+        <!-- Nivel de riego y Tipo de suelo -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nivel de Riego</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-droplet"></i>
+              <select [(ngModel)]="newCultivo.nivelRiego" name="nivelRiego">
+                <option value="Bajo">Bajo</option>
+                <option value="Medio">Medio</option>
+                <option value="Alto">Alto</option>
+                <option value="Muy Alto">Muy Alto</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Tipo de Suelo Ideal</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-mountain"></i>
+              <select [(ngModel)]="newCultivo.tipoSueloIdeal" name="tipoSuelo">
+                <option value="Franco-arcilloso">Franco-arcilloso</option>
+                <option value="Arenoso">Arenoso</option>
+                <option value="Arcilloso">Arcilloso</option>
+                <option value="Franco-arenoso">Franco-arenoso</option>
+                <option value="Franco profundo">Franco profundo</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Imagen del Cultivo -->
+        <div class="form-group">
+          <label>Imagen del Cultivo</label>
+          
+          <!-- Input de archivo oculto -->
+          <input type="file" 
+                 #fileInput
+                 (change)="onFileSelected($event)" 
+                 accept="image/*"
+                 style="display: none;">
+          
+          <!-- Preview de imagen seleccionada -->
+          <div class="image-preview" *ngIf="selectedImageUrl">
+            <img [src]="selectedImageUrl" alt="Vista previa de la imagen">
+            <button type="button" class="btn-change-image" (click)="fileInput.click()">
+              <i class="fa-solid fa-camera"></i>
+              Cambiar
+            </button>
+            <button type="button" class="btn-remove-image" (click)="removeSelectedImage()">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </div>
+          
+          <!-- Botón para seleccionar imagen -->
+          <div class="image-selector" *ngIf="!selectedImageUrl">
+            <button type="button" class="btn-select-image" (click)="fileInput.click()">
+              <i class="fa-solid fa-image"></i>
+              Seleccionar Imagen
+            </button>
+          </div>
+          
+          <small class="help-text">
+            Selecciona una imagen desde tu computadora (JPG, PNG, GIF)
+          </small>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-cancel" (click)="closeModal()">Cancelar</button>
+      <button class="btn btn-save"
+        [disabled]="!newCultivo.nombre || !newCultivo.variedad"
+        (click)="guardarCultivo()">
+        <i class="fa-solid fa-floppy-disk"></i> Guardar Cultivo
+      </button>
+    </div>
+  </div>
+</div>
+}

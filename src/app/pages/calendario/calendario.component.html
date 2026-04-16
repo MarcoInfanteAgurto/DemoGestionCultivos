@@ -1,0 +1,270 @@
+<div class="calendario-page">
+  <!-- Header de Página -->
+  <div class="page-header">
+    <div class="header-info">
+      <h2 class="page-title">Calendario Agrícola</h2>
+      <p class="page-subtitle">Planifica siembras y cosechas</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" id="btn-agregar-evento" (click)="openAddModal()">
+        <i class="fa-solid fa-plus"></i> Agregar Evento
+      </button>
+    </div>
+  </div>
+
+  <!-- Estadísticas Rápidas -->
+  <div class="stats-grid">
+    <div class="stat-card" *ngFor="let stat of stats">
+      <span class="stat-label">{{ stat.label }}</span>
+      <span class="stat-value" [style.color]="stat.fontColor">{{ stat.value }}</span>
+    </div>
+  </div>
+
+  <!-- Card del Calendario -->
+  <div class="calendar-main-card">
+    <div class="calendar-card-header">
+      <h3 class="current-month">{{ monthName }} {{ currentYear }}</h3>
+      <div class="nav-controls">
+        <button class="nav-btn" (click)="prevMonth()"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="nav-btn" (click)="nextMonth()"><i class="fa-solid fa-chevron-right"></i></button>
+      </div>
+    </div>
+
+    <!-- Contenedor con scroll para móvil -->
+    <div class="calendar-scroll-wrap">
+      <div class="calendar-grid">
+        <!-- Días de la semana -->
+        <div class="grid-header">
+          <div class="day-name" *ngFor="let day of dayNames">{{ day }}</div>
+        </div>
+
+        <!-- Días del mes -->
+        <div class="grid-body">
+          <div 
+            *ngFor="let day of calendarDays" 
+            class="day-cell"
+            [class.not-current]="!day.isCurrentMonth"
+            [class.is-today]="day.isToday"
+            [class.selected]="isDaySelected(day)"
+            (click)="seleccionarDia(day)"
+          >
+            <div class="day-number">
+              <span [class.today-label]="day.isToday">{{ day.date }}</span>
+            </div>
+            
+            <div class="day-events">
+              <div 
+                *ngFor="let event of day.events" 
+                class="event-pill"
+                [style.background-color]="event.color"
+              >
+                <i [class]="getEventIcon(event.tipo)"></i>
+                <span class="event-title">{{ getShortTitle(event.titulo) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección Inferior: Leyenda y Próximos -->
+  <div class="bottom-sections">
+    <!-- Leyenda -->
+    <div class="info-card leyenda-card">
+      <h3 class="section-title">Leyenda</h3>
+      <div class="leyenda-items">
+        <div class="leyenda-item">
+          <div class="icon-wrap siembra"><i class="fa-solid fa-seedling"></i></div>
+          <div class="item-text">
+            <strong>Siembra</strong>
+            <span>Inicio de cultivo</span>
+          </div>
+        </div>
+        <div class="leyenda-item">
+          <div class="icon-wrap cosecha"><i class="fa-solid fa-wheat-awn"></i></div>
+          <div class="item-text">
+            <strong>Cosecha Registrada</strong>
+            <span>Recolección de cultivo</span>
+          </div>
+        </div>
+        <div class="leyenda-item">
+          <div class="icon-wrap riego"><i class="fa-solid fa-droplet"></i></div>
+          <div class="item-text">
+            <strong>Riego Registrado</strong>
+            <span>Acción completada</span>
+          </div>
+        </div>
+        <div class="leyenda-item">
+          <div class="icon-wrap fumigacion"><i class="fa-solid fa-vial"></i></div>
+          <div class="item-text">
+            <strong>Fumigación Registrada</strong>
+            <span>Acción completada</span>
+          </div>
+        </div>
+        <div class="leyenda-item">
+          <div class="icon-wrap fertilizacion"><i class="fa-solid fa-flask"></i></div>
+          <div class="item-text">
+            <strong>Fertilización Registrada</strong>
+            <span>Acción completada</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Próximos Eventos -->
+    <div class="info-card proximos-card">
+      <h3 class="section-title">Próximos Eventos</h3>
+      <div class="proximos-list">
+        <div class="proximo-item" *ngFor="let event of getUpcomingEvents()">
+          <div class="item-icon" [style.background-color]="event.color">
+            <i [class]="getEventIcon(event.tipo)"></i>
+          </div>
+          <div class="item-info">
+            <strong>{{ event.titulo }}</strong>
+            <span>{{ getParcelaName(event) }}</span>
+            <div class="item-date">
+              <span class="date-badge" [class.urgent]="isToday(event.fechaInicio)">
+                {{ isToday(event.fechaInicio) ? ('Hoy - ' + formatDate(event.fechaInicio)) : formatDate(event.fechaInicio) }}
+              </span>
+            </div>
+          </div>
+          <div class="item-actions">
+            <button class="check-btn" (click)="abrirModalConfirmacion(event)" title="Marcar como completado">
+              <i class="fa-solid fa-check"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Agregar Evento -->
+@if (showAddModal) {
+<div class="modal-overlay" (click)="closeAddModal()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <div class="header-content">
+        <h3>Nuevo Evento</h3>
+        <p>Programa una actividad en tu calendario agrícola</p>
+      </div>
+      <button class="close-btn" (click)="closeAddModal()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <form class="evento-form">
+        <!-- Título del Evento -->
+        <div class="form-group">
+          <label>Título del Evento</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-heading"></i>
+            <input type="text" [(ngModel)]="newEvento.titulo" name="titulo" placeholder="Ej: Riego programado - Parcela Norte" required>
+          </div>
+        </div>
+
+        <!-- Tipo y Parcela -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Tipo de Evento</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-tag"></i>
+              <select [(ngModel)]="newEvento.tipo" name="tipo" (change)="onTipoChange()">
+                <option *ngFor="let tipo of tiposEvento" [value]="tipo.value">
+                  {{ tipo.label }}
+                </option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Parcela</label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-map-location-dot"></i>
+              <select [(ngModel)]="newEvento.parcelaId" name="parcelaId">
+                <option *ngFor="let parcela of parcelas" [value]="parcela.id">
+                  {{ parcela.nombre }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fechas -->
+        <div class="form-row">
+          <div class="form-group">
+            <label>Fecha de Inicio</label>
+            <div class="input-wrap">
+              <i class="fa-regular fa-calendar"></i>
+              <input type="date" [(ngModel)]="newEvento.fechaInicio" name="fechaInicio" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Fecha de Fin (Opcional)</label>
+            <div class="input-wrap">
+              <i class="fa-regular fa-calendar-check"></i>
+              <input type="date" [(ngModel)]="newEvento.fechaFin" name="fechaFin">
+            </div>
+          </div>
+        </div>
+
+        <!-- Color del Evento -->
+        <div class="form-group">
+          <label>Color del Evento</label>
+          <div class="color-selector">
+            <button 
+              type="button" 
+              *ngFor="let tipo of tiposEvento" 
+              class="color-btn"
+              [class.selected]="newEvento.color === tipo.color"
+              [style.background-color]="tipo.color"
+              (click)="newEvento.color = tipo.color; newEvento.tipo = tipo.value"
+              title="{{ tipo.label }}">
+              <i [class]="tipo.icon" *ngIf="newEvento.color === tipo.color"></i>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-cancel" (click)="closeAddModal()">Cancelar</button>
+      <button class="btn btn-save"
+        [disabled]="!newEvento.titulo || !newEvento.parcelaId || !newEvento.fechaInicio"
+        (click)="guardarEvento()">
+        <i class="fa-solid fa-floppy-disk"></i> Guardar Evento
+      </button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Modal de Confirmación -->
+<div class="modal-overlay" *ngIf="showConfirmModal" (click)="cerrarModal()">
+    <div class="modal-content-split" (click)="$event.stopPropagation()" *ngIf="selectedEventToComplete">
+      <!-- Lado Izquierdo: Visual -->
+      <div class="modal-visual-side" [style.background-color]="selectedEventToComplete.color">
+        <div class="visual-accent"></div>
+        <i [class]="getEventIcon(selectedEventToComplete.tipo)"></i>
+        <span class="side-badge">Registro</span>
+      </div>
+
+      <!-- Lado Derecho: Contenido -->
+      <div class="modal-content-side">
+        <div class="content-header">
+          <span class="category-text" [style.color]="selectedEventToComplete.color">{{ selectedEventToComplete.tipo }}</span>
+          <h2>Confirmar Acción</h2>
+        </div>
+        
+        <p>¿Confirmas que has completado el <strong>{{ selectedEventToComplete.titulo }}</strong> en la <strong>{{ getParcelaName(selectedEventToComplete) }}</strong>?</p>
+        
+        <div class="modal-actions-stacked">
+          <button class="btn-confirm" [style.background-color]="selectedEventToComplete.color" (click)='confirmarEvento()'>
+            <i class="fa-solid fa-check"></i> Sí, confirmar ahora
+          </button>
+          <button class="btn-cancel" (click)='cerrarModal()'>Mejor más tarde</button>
+        </div>
+      </div>
+    </div>
+</div>
